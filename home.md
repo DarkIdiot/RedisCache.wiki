@@ -1,80 +1,89 @@
+Redis Cache
+=
+Tips：
+-
+     required: JDK1.5+
 Overview
+-
+#### `RedisCache`是基于`Jedis`的SDK。
++ ①实现了防穿透`缓存`，`分布式锁`，`分布式队列`，本地缓存同步更新<br>
++ ②个性化的redis源配置支持<br>
 
-RedisCache是基于Jedis的SDK。
+# Usage:
 
-①实现了防穿透缓存，分布式锁，分布式队列，本地缓存同步更新
-②个性化的redis源配置支持
-Usage:
-
-RedisCache
-
-Normal Style
-
+### RedisCache
+`Normal Style`
+```Java
 	IRedisMap<String, String> cache = Redis.use("redisSourceName");
 	cache.put("redisKey","redisValue");
 	cache.get("redisKey");
-Fluent Style
-
+```
+`Fluent Style`
+```Java
 	IRedisMap<String, String> cache = Redis.create().setServiceName("redisSourceName").build();
 	cache.put("redisKey","redisValue");
 	cache.get("redisKey");
-RedisLock
-
-Normal Style
-
+```
+### RedisLock
+`Normal Style`
+```Java
     Lock lock = RedisLock.useSimpleRedisLock("simpleLock", "redisSourceName");
     lock.lock();
     lock.isLocking();
     lock.unlock();
-Fluent Style
-
+```
+`Fluent Style`
+```Java
     Lock lock = RedisLock.create().setService("redisSourceName").setLockName("simpleLock").useSimpleRedisLock();
     lock.lock();
     lock.isLocking();
     lock.unlock();
-RedisQueue
-
-Normal Style
-
+```
+### RedisQueue
+`Normal Style`
+```Java
     Queue<Task> queue = RedisQueue.useSimpleFifoQueue("simpleQueue","redisSourceName");
     queue.enqueue(task1,task2,task3);
     Task task = queue.dequeue();
-Fluent Style
-
+```
+`Fluent Style`
+```Java
     Queue<Task> queue = RedisQueue.create().setService("redisSourceName").setQueueName("simpleQueue").useSimpleFifoQueue();
     queue.enqueue(task1,task2,task3);
     Task task = queue.dequeue();
-Configuration
+```
 
-pattern I @for connection@
+# Configuration
+## pattern I @for connection@
+>>> service.names=<b>redisSourceName</b>,<b>redisSourceName1</b>,...
 
-service.names=redisSourceName,redisSourceName1,...
-Stand-Alone
+### Stand-Alone
+>>> <b>redisSourceName</b>.ip = <font color="grey ">127.0.0.1</font><br>
+>>> <b>redisSourceName</b>.port = <font color="grey ">6379</font><br>
+>>> <b>redisSourceName</b>.password=<font color="grey ">password</font><br>
 
-redisSourceName.ip = 127.0.0.1
-redisSourceName.port = 6379
-redisSourceName.password=password
-Simplified Way
+#### <font color="green">Simplified Way
 
-redisSourceName.ip-port-password = 127.0.0.1:6379?password
-Sentinel
+>>> <b>redisSourceName</b>.ip-port-password = <font color="grey ">127.0.0.1:6379?password</font></font>
 
-redisSourceName1.is.cluster = true
-redisSourceName1.sentinel.master.name = masterName
-redisSourceName1.sentinel.hosts = 127.0.0.1:6379;127.0.0.1:6389;127.0.0.1:6379;127.0.0.1:6399
-redisSourceName1.password = password
-pattern II @for basic@
+### Sentinel
+>>> <b>redisSourceName1</b>.is.cluster = <font color="grey ">true</font><br>
+>>> <b>redisSourceName1</b>.sentinel.master.name = <font color="grey ">masterName</font><br>
+>>> <b>redisSourceName1</b>.sentinel.hosts = <font color="grey ">127.0.0.1:6379;127.0.0.1:6389;127.0.0.1:6379;127.0.0.1:6399</font><br>
+>>> <b>redisSourceName1</b>.password = <font color="grey ">password</font><br>
 
-redisSourceName.open.local.cache = true
-redisSourceName[.read].timeoutInMillis = 10000
-redisSourceName[.write].timeoutInMillis = 10000
-redisSourceName[.read].maxTotal = 8
-redisSourceName[.write].maxTotal = 8
-redisSourceName[.read].maxIdle = 20
-redisSourceName[.write].maxIdle = 20
-redisSourceName[.read].maxWait = 2000
-redisSourceName[.write].maxWait = 2000
-redisSourceName[.read].testOnBorrow = true
-redisSourceName[.write].testOnBorrow = true
-redisSourceName[.read].testOnReturn = false
-redisSourceName[.write].testOnReturn = false
+## pattern II @for basic@
+
+>>> <b>redisSourceName</b>.open.local.cache = <font color="grey ">true</font><br>
+>>> <b>redisSourceName</b>[.read].timeoutInMillis = <font color="grey ">10000</font><br>
+>>> <b>redisSourceName</b>[.write].timeoutInMillis = <font color="grey ">10000</font><br>
+>>> <b>redisSourceName</b>[.read].maxTotal = <font color="grey ">8</font><br>
+>>> <b>redisSourceName</b>[.write].maxTotal = <font color="grey ">8</font><br>
+>>> <b>redisSourceName</b>[.read].maxIdle = <font color="grey ">20</font><br>
+>>> <b>redisSourceName</b>[.write].maxIdle = <font color="grey ">20</font><br>
+>>> <b>redisSourceName</b>[.read].maxWait = <font color="grey ">2000</font><br>
+>>> <b>redisSourceName</b>[.write].maxWait = <font color="grey ">2000</font><br>
+>>> <b>redisSourceName</b>[.read].testOnBorrow = <font color="grey ">true</font><br>
+>>> <b>redisSourceName</b>[.write].testOnBorrow = <font color="grey ">true</font><br>
+>>> <b>redisSourceName</b>[.read].testOnReturn = <font color="grey ">false</font><br>
+>>> <b>redisSourceName</b>[.write].testOnReturn = <font color="grey ">false</font><br>
