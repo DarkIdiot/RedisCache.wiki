@@ -16,30 +16,38 @@ Overview
 ### RedisCache
 `Normal Style`
 ```Java
-	IRedisMap<String, String> cache = Redis.use("redisSourceName");
-	cache.put("redisKey","redisValue");
-	cache.get("redisKey");
+    IRedisMap<Integer, User> cache = Redis.use("redisSourceName");
+    User user = new User();
+    cache.put(1001,user);
+    User redisUser = cache.get(1001);
 ```
 `Fluent Style`
 ```Java
-	IRedisMap<String, String> cache = Redis.create().setServiceName("redisSourceName").build();
-	cache.put("redisKey","redisValue");
-	cache.get("redisKey");
+    IRedisMap<Integer, User> cache = Redis.create().setServiceName("redisSourceName").build();
+    User user = new User();
+    cache.put(1001,user);
+    User redisUser = cache.get(1001);
 ```
 ### RedisLock
 `Normal Style`
 ```Java
     Lock lock = RedisLock.useSimpleRedisLock("simpleLock", "redisSourceName");
-    lock.lock();
-    lock.isLocking();
-    lock.unlock();
+    try {
+        lock.lock();
+        lock.isLocking();
+    } finally {
+        lock.unlock();
+    }
 ```
 `Fluent Style`
 ```Java
     Lock lock = RedisLock.create().setService("redisSourceName").setLockName("simpleLock").useSimpleRedisLock();
-    lock.lock();
-    lock.isLocking();
-    lock.unlock();
+    try {
+        lock.lock();
+        lock.isLocking();
+    } finally {
+        lock.unlock();
+    }
 ```
 ### RedisQueue
 `Normal Style`
